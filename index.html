@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心康 - 降低胆固醇健康管理</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3CAEA3', // 主色调：蓝绿色
+                        secondary: '#F9A826', // 辅助色：温暖橙色
+                        dark: '#2D3748', // 深灰色
+                        medium: '#718096', // 中灰色
+                        light: '#E2E8F0', // 浅灰色
+                        success: '#48BB78', // 成功绿
+                        warning: '#ECC94B', // 警告黄
+                        danger: '#F56565', // 错误红
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-shadow {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .progress-ring-circle {
+                transition: stroke-dashoffset 0.35s;
+                transform: rotate(-90deg);
+                transform-origin: 50% 50%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/49f4134f28764bee80bee9c96121b266~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260219072900E207B25944F016509C52&rrcfp=f06b921b&x-expires=1774049366&x-signature=%2B%2FFqrWAo0vRjyqOFMk6ULR2ZWGQ%3D" alt="心康" class="h-10 w-10">
+                <h1 class="ml-2 text-xl font-bold text-primary">心康</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="notification-btn" class="relative p-2 text-medium hover:text-primary transition-all-300">
+                    <i class="fa fa-bell-o text-xl"></i>
+                    <span class="absolute top-0 right-0 h-4 w-4 bg-secondary rounded-full flex items-center justify-center text-white text-xs">2</span>
+                </button>
+                <button id="profile-btn" class="flex items-center space-x-2 p-2 rounded-full hover:bg-gray-100 transition-all-300">
+                    <div class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center">
+                        <span class="font-medium">张</span>
+                    </div>
+                    <span class="hidden md:inline text-dark">张先生</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="container mx-auto px-4 py-6 pb-24">
+        <!-- 欢迎消息 -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold text-dark mb-2">您好，张先生</h2>
+            <p class="text-medium">今天是 <span id="current-date">2026年2月19日</span>，让我们继续您的健康之旅！</p>
+        </section>
+
+        <!-- 健康数据概览 -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-dark">健康数据概览</h3>
+                <button id="add-record-btn" class="flex items-center space-x-1 text-primary hover:text-primary-dark transition-all-300">
+                    <i class="fa fa-plus-circle"></i>
+                    <span>添加记录</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 总胆固醇 -->
+                <div class="bg-white rounded-lg p-4 card-shadow hover:shadow-lg transition-all-300">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-medium font-medium">总胆固醇</h4>
+                            <p class="text-3xl font-bold text-dark">5.2 <span class="text-sm font-normal text-medium">mmol/L</span></p>
+                        </div>
+                        <div class="h-10 w-10 rounded-full bg-primary bg-opacity-10 flex items-center justify-center">
+                            <i class="fa fa-heartbeat text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-success flex items-center text-sm">
+                            <i class="fa fa-arrow-down mr-1"></i> 5.4%
+                        </span>
+                        <span class="text-xs text-medium ml-2">较上月</span>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-primary" style="width: 65%"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 text-xs text-medium">
+                        <span>目标: 4.8 mmol/L</span>
+                        <span>正常: <5.2 mmol/L</span>
+                    </div>
+                </div>
+                
+                <!-- 低密度脂蛋白 -->
+                <div class="bg-white rounded-lg p-4 card-shadow hover:shadow-lg transition-all-300">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-medium font-medium">低密度脂蛋白</h4>
+                            <p class="text-3xl font-bold text-danger">3.4 <span class="text-sm font-normal text-medium">mmol/L</span></p>
+                        </div>
+                        <div class="h-10 w-10 rounded-full bg-danger bg-opacity-10 flex items-center justify-center">
+                            <i class="fa fa-exclamation-triangle text-danger"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-danger flex items-center text-sm">
+                            <i class="fa fa-arrow-up mr-1"></i> 2.1%
+                        </span>
+                        <span class="text-xs text-medium ml-2">较上月</span>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-danger" style="width: 85%"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 text-xs text-medium">
+                        <span>目标: <2.6 mmol/L</span>
+                        <span>正常: <3.12 mmol/L</span>
+                    </div>
+                </div>
+                
+                <!-- 高密度脂蛋白 -->
+                <div class="bg-white rounded-lg p-4 card-shadow hover:shadow-lg transition-all-300">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-medium font-medium">高密度脂蛋白</h4>
+                            <p class="text-3xl font-bold text-success">1.2 <span class="text-sm font-normal text-medium">mmol/L</span></p>
+                        </div>
+                        <div class="h-10 w-10 rounded-full bg-success bg-opacity-10 flex items-center justify-center">
+                            <i class="fa fa-check-circle text-success"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-success flex items-center text-sm">
+                            <i class="fa fa-arrow-up mr-1"></i> 3.2%
+                        </span>
+                        <span class="text-xs text-medium ml-2">较上月</span>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-success" style="width: 75%"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 text-xs text-medium">
+                        <span>目标: >1.0 mmol/L</span>
+                        <span>正常: 1.04-1.55 mmol/L</span>
+                    </div>
+                </div>
+                
+                <!-- 体重 -->
+                <div class="bg-white rounded-lg p-4 card-shadow hover:shadow-lg transition-all-300">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-medium font-medium">体重</h4>
+                            <p class="text-3xl font-bold text-dark">68.5 <span class="text-sm font-normal text-medium">kg</span></p>
+                        </div>
+                        <div class="h-10 w-10 rounded-full bg-primary bg-opacity-10 flex items-center justify-center">
+                            <i class="fa fa-balance-scale text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-success flex items-center text-sm">
+                            <i class="fa fa-arrow-down mr-1"></i> 1.2%
+                        </span>
+                        <span class="text-xs text-medium ml-2">较上月</span>
+                    </div>
+                    <div class="mt-2 h-1 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-primary" style="width: 60%"></div>
+                    </div>
+                    <div class="flex justify-between mt-1 text-xs text-medium">
+                        <span>目标: 65 kg</span>
+                        <span>BMI: 23.5 (正常)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 健康趋势图表 -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-dark">健康趋势</h3>
+                <div class="flex space-x-2">
+                    <button class="px-3 py-1 text-sm rounded-full bg-primary text-white">胆固醇</button>
+                    <button class="px-3 py-1 text-sm rounded-full bg-gray-200 text-medium hover:bg-gray-300 transition-all-300">体重</button>
+                    <button class="px-3 py-1 text-sm rounded-full bg-gray-200 text-medium hover:bg-gray-300 transition-all-300">血压</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg p-4 card-shadow">
+                <canvas id="cholesterol-chart" height="250"></canvas>
+            </div>
+        </section>
+
+        <!-- 今日进度 -->
+        <section class="mb-8">
+            <h3 class="text-xl font-bold text-dark mb-4">今日进度</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 运动进度 -->
+                <div class="bg-white rounded-lg p-4 card-shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-medium text-dark">运动目标</h4>
+                        <span class="text-sm text-medium">30/30 分钟</span>
+                    </div>
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="relative h-32 w-32">
+                            <svg class="h-full w-full" viewBox="0 0 100 100">
+                                <circle class="text-gray-200" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                                <circle class="progress-ring-circle text-primary" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" stroke-dasharray="251.2" stroke-dashoffset="0" />
+                            </svg>
+                            <div class="absolute top-0 left-0 h-full w-full flex items-center justify-center">
+                                <span class="text-3xl font-bold text-primary">100%</span>
+                            </div>
+                        </div>
+                        <div class="ml-6">
+                            <p class="text-dark font-medium">今日已完成</p>
+                            <p class="text-lg font-bold text-primary">30 分钟快走</p>
+                            <p class="text-sm text-medium">下午 5:30</p>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 rounded-lg bg-primary bg-opacity-10 text-primary font-medium hover:bg-opacity-20 transition-all-300">
+                        记录新运动
+                    </button>
+                </div>
+                
+                <!-- 饮食进度 -->
+                <div class="bg-white rounded-lg p-4 card-shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-medium text-dark">饮食控制</h4>
+                        <span class="text-sm text-medium">2/3 餐</span>
+                    </div>
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-success bg-opacity-10 flex items-center justify-center mr-3">
+                                <i class="fa fa-check text-success"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between">
+                                    <p class="text-dark">早餐</p>
+                                    <p class="text-xs text-medium">280 卡路里</p>
+                                </div>
+                                <p class="text-sm text-medium">燕麦粥、苹果、低脂牛奶</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-success bg-opacity-10 flex items-center justify-center mr-3">
+                                <i class="fa fa-check text-success"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between">
+                                    <p class="text-dark">午餐</p>
+                                    <p class="text-xs text-medium">420 卡路里</p>
+                                </div>
+                                <p class="text-sm text-medium">清蒸鱼、糙米饭、炒青菜</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center mr-3">
+                                <i class="fa fa-clock-o text-medium"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between">
+                                    <p class="text-dark">晚餐</p>
+                                    <p class="text-xs text-medium">待记录</p>
+                                </div>
+                                <p class="text-sm text-medium">建议：清淡为主，控制油量</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 rounded-lg bg-primary bg-opacity-10 text-primary font-medium hover:bg-opacity-20 transition-all-300">
+                        记录晚餐
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 饮食建议 -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-dark">今日饮食建议</h3>
+                <button class="text-primary hover:text-primary-dark transition-all-300">
+                    查看全部
+                </button>
+            </div>
+            <div class="bg-white rounded-lg overflow-hidden card-shadow">
+                <div class="relative h-48">
+                    <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f1b8f1d0db4c42a685fa8904e9a6baca~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260219072900E207B25944F016509C52&rrcfp=f06b921b&x-expires=1774049374&x-signature=wP%2B3AQ9Tgw6w675baPZHlYNmTiU%3D" alt="低胆固醇食物" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                        <div class="p-4 text-white">
+                            <h4 class="text-xl font-bold">低胆固醇食谱</h4>
+                            <p class="text-sm opacity-90">今日推荐：地中海风味晚餐</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <div class="flex items-center mb-4">
+                        <div class="h-10 w-10 rounded-full bg-primary bg-opacity-10 flex items-center justify-center mr-3">
+                            <i class="fa fa-cutlery text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-medium text-dark">地中海烤三文鱼</h5>
+                            <div class="flex items-center text-sm text-medium">
+                                <span class="flex items-center"><i class="fa fa-fire mr-1"></i> 320 卡路里</span>
+                                <span class="mx-2">•</span>
+                                <span class="flex items-center"><i class="fa fa-heart mr-1"></i> 低胆固醇</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6 class="text-sm font-medium text-dark mb-2">主要食材</h6>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-gray-100 rounded-full text-xs text-medium">三文鱼</span>
+                            <span class="px-2 py-1 bg-gray-100 rounded-full text-xs text-medium">橄榄油</span>
+                            <span class="px-2 py-1 bg-gray-100 rounded-full text-xs text-medium">柠檬</span>
+                            <span class="px-2 py-1 bg-gray-100 rounded-full text-xs text-medium">大蒜</span>
+                            <span class="px-2 py-1 bg-gray-100 rounded-full text-xs text-medium">迷迭香</span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6 class="text-sm font-medium text-dark mb-2">健康益处</h6>
+                        <p class="text-sm text-medium">三文鱼富含Omega-3脂肪酸，有助于降低甘油三酯和血压，同时提高高密度脂蛋白（"好胆固醇"）水平。橄榄油中的单不饱和脂肪酸可以降低低密度脂蛋白（"坏胆固醇"）。</p>
+                    </div>
+                    <button class="w-full py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary-dark transition-all-300">
+                        查看详细食谱
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 运动建议 -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-dark">运动建议</h3>
+                <button class="text-primary hover:text-primary-dark transition-all-300">
+                    查看全部
+                </button>
+            </div>
+            <div class="bg-white rounded-lg overflow-hidden card-shadow">
+                <div class="relative h-48">
+                    <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/f9584c79f53048c1943ad4e3895c0936~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260219072900E207B25944F016509C52&rrcfp=f06b921b&x-expires=1774049383&x-signature=WtlHoSjwiPy4FZtSItIhU7r48cs%3D" alt="有氧运动" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                        <div class="p-4 text-white">
+                            <h4 class="text-xl font-bold">最佳运动时间</h4>
+                            <p class="text-sm opacity-90">研究表明：傍晚运动效果最佳</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <div class="flex items-center mb-4">
+                        <div class="h-10 w-10 rounded-full bg-primary bg-opacity-10 flex items-center justify-center mr-3">
+                            <i class="fa fa-clock-o text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-medium text-dark">最佳运动时段：16:00-19:00</h5>
+                            <p class="text-sm text-medium">此时段脂肪分解能力最强，运动安全性更高</p>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6 class="text-sm font-medium text-dark mb-2">推荐运动</h6>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                                <div class="h-10 w-10 rounded-full bg-primary bg-opacity-10 flex items-center justify-center mr-3">
+                                    <i class="fa fa-walking text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-dark">快走</p>
+                                    <p class="text-xs text-medium">30-45分钟</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                                <div class="h-10 w-10 rounded-full bg-primary bg-opacity-10 flex items-center justify-center mr-3">
+                                    <i class="fa fa-bicycle text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-dark">骑行</p>
+                                    <p class="text-xs text-medium">20-30分钟</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6 class="text-sm font-medium text-dark mb-2">运动小贴士</h6>
+                        <ul class="text-sm text-medium space-y-2">
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                                <span>运动前热身10分钟，预防拉伤</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                                <span>运动强度以"微微出汗，呼吸加快但能正常说话"为准</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-success mt-1 mr-2"></i>
+                                <span>运动后拉伸、舒缓心率，防止血压骤降</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button class="w-full py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary-dark transition-all-300">
+                        生成个性化运动计划
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI智能建议 -->
+        <section class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-dark">AI智能建议</h3>
+                <span class="px-2 py-1 bg-primary bg-opacity-10 text-primary text-xs rounded-full">个性化</span>
+            </div>
+            <div class="bg-white rounded-lg p-4 card-shadow">
+                <div class="flex items-start mb-4">
+                    <div class="h-10 w-10 rounded-full bg-primary flex items-center justify-center mr-3 flex-shrink-0">
+                        <i class="fa fa-lightbulb-o text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-dark mb-1">基于您的健康数据分析</h4>
+                        <p class="text-medium">张先生，根据您最近的健康数据和生活习惯，我们的AI系统为您提供以下建议：</p>
+                    </div>
+                </div>
+                <div class="space-y-4 mb-4">
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-heartbeat text-primary mr-2"></i>
+                            <h5 class="font-medium text-dark">胆固醇管理</h5>
+                        </div>
+                        <p class="text-sm text-medium">您的低密度脂蛋白胆固醇略高于正常范围，建议增加富含可溶性纤维的食物（如燕麦、豆类）摄入，并每周至少食用2次深海鱼。</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-cutlery text-primary mr-2"></i>
+                            <h5 class="font-medium text-dark">饮食调整</h5>
+                        </div>
+                        <p class="text-sm text-medium">您的饮食记录显示饱和脂肪摄入略高，建议减少红肉摄入，用橄榄油替代其他烹饪油，并增加蔬菜和全谷物的比例。</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-walking text-primary mr-2"></i>
+                            <h5 class="font-medium text-dark">运动优化</h5>
+                        </div>
+                        <p class="text-sm text-medium">您已养成良好的运动习惯！建议在现有基础上，每周增加2次力量训练（如哑铃、俯卧撑），有助于提高基础代谢率和进一步降低胆固醇。</p>
+                    </div>
+                </div>
+                <button class="w-full py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary-dark transition-all-300">
+                    获取详细健康方案
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-around">
+                <button class="flex flex-col items-center py-3 px-5 text-primary">
+                    <i class="fa fa-home text-xl"></i>
+                    <span class="text-xs mt-1">首页</span>
+                </button>
+                <button class="flex flex-col items-center py-3 px-5 text-medium hover:text-primary transition-all-300">
+                    <i class="fa fa-heartbeat text-xl"></i>
+                    <span class="text-xs mt-1">健康数据</span>
+                </button>
+                <button class="flex flex-col items-center py-3 px-5 text-medium hover:text-primary transition-all-300">
+                    <i class="fa fa-cutlery text-xl"></i>
+                    <span class="text-xs mt-1">饮食</span>
+                </button>
+                <button class="flex flex-col items-center py-3 px-5 text-medium hover:text-primary transition-all-300">
+                    <i class="fa fa-bicycle text-xl"></i>
+                    <span class="text-xs mt-1">运动</span>
+                </button>
+                <button class="flex flex-col items-center py-3 px-5 text-medium hover:text-primary transition-all-300">
+                    <i class="fa fa-user text-xl"></i>
+                    <span class="text-xs mt-1">我的</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 添加记录模态框 -->
+    <div id="add-record-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg w-full max-w-md mx-4 overflow-hidden">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-lg font-bold text-dark">添加健康记录</h3>
+                <button id="close-modal-btn" class="text-medium hover:text-dark transition-all-300">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-4">
+                <div class="mb-4">
+                    <label class="block text-medium text-sm mb-2">记录类型</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="py-2 px-3 border border-primary text-primary rounded-lg bg-primary bg-opacity-10 font-medium">胆固醇</button>
+                        <button class="py-2 px-3 border border-gray-200 text-medium rounded-lg hover:bg-gray-50 transition-all-300">血压</button>
+                        <button class="py-2 px-3 border border-gray-200 text-medium rounded-lg hover:bg-gray-50 transition-all-300">体重</button>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="cholesterol-value" class="block text-medium text-sm mb-2">总胆固醇值 (mmol/L)</label>
+                    <input type="number" id="cholesterol-value" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入数值">
+                </div>
+                <div class="mb-4">
+                    <label for="record-date" class="block text-medium text-sm mb-2">日期</label>
+                    <input type="date" id="record-date" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div class="mb-4">
+                    <label for="record-notes" class="block text-medium text-sm mb-2">备注</label>
+                    <textarea id="record-notes" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" rows="3" placeholder="添加备注信息..."></textarea>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button id="cancel-record-btn" class="px-4 py-2 border border-gray-200 text-medium rounded-lg hover:bg-gray-50 transition-all-300">取消</button>
+                    <button id="save-record-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-all-300">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知模态框 -->
+    <div id="notification-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg w-full max-w-md mx-4 overflow-hidden">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-lg font-bold text-dark">通知</h3>
+                <button id="close-notification-btn" class="text-medium hover:text-dark transition-all-300">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-4 max-h-96 overflow-y-auto">
+                <div class="space-y-4">
+                    <div class="p-3 bg-primary bg-opacity-5 rounded-lg border-l-4 border-primary">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-medium text-dark">运动提醒</h4>
+                            <span class="text-xs text-medium">10分钟前</span>
+                        </div>
+                        <p class="text-sm text-medium mt-1">现在是下午5点，您的最佳运动时间到了！记得完成今天30分钟的快走目标。</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-medium">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-medium text-dark">健康数据异常</h4>
+                            <span class="text-xs text-medium">昨天</span>
+                        </div>
+                        <p class="text-sm text-medium mt-1">您的最新低密度脂蛋白胆固醇值略高于正常范围，建议调整饮食并增加运动。</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-medium">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-medium text-dark">新食谱推荐</h4>
+                            <span class="text-xs text-medium">2天前</span>
+                        </div>
+                        <p class="text-sm text-medium mt-1">根据您的饮食偏好，我们为您推荐了3款新的低胆固醇食谱，快去看看吧！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 设置当前日期
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
+            
+            // 设置日期输入框的默认值为今天
+            const today = now.toISOString().split('T')[0];
+            document.getElementById('record-date').value = today;
+            
+            // 初始化胆固醇趋势图表
+            initCholesterolChart();
+            
+            // 绑定模态框事件
+            bindModalEvents();
+        });
+        
+        // 初始化胆固醇趋势图表
+        function initCholesterolChart() {
+            const ctx = document.getElementById('cholesterol-chart').getContext('2d');
+            
+            // 模拟过去6个月的胆固醇数据
+            const labels = ['9月', '10月', '11月', '12月', '1月', '2月'];
+            const totalCholesterolData = [5.8, 5.6, 5.5, 5.4, 5.3, 5.2];
+            const ldlData = [3.8, 3.7, 3.6, 3.5, 3.4, 3.4];
+            const hdlData = [1.0, 1.05, 1.1, 1.15, 1.2, 1.2];
+            
+            // 创建图表
+            const cholesterolChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '总胆固醇',
+                            data: totalCholesterolData,
+                            borderColor: '#3CAEA3',
+                            backgroundColor: 'rgba(60, 174, 163, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '低密度脂蛋白',
+                            data: ldlData,
+                            borderColor: '#F56565',
+                            backgroundColor: 'rgba(245, 101, 101, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '高密度脂蛋白',
+                            data: hdlData,
+                            borderColor: '#48BB78',
+                            backgroundColor: 'rgba(72, 187, 120, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 6
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 0.5,
+                            max: 6.0,
+                            ticks: {
+                                stepSize: 0.5
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 绑定模态框事件
+        function bindModalEvents() {
+            // 添加记录模态框
+            const addRecordBtn = document.getElementById('add-record-btn');
+            const addRecordModal = document.getElementById('add-record-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const cancelRecordBtn = document.getElementById('cancel-record-btn');
+            const saveRecordBtn = document.getElementById('save-record-btn');
+            
+            addRecordBtn.addEventListener('click', function() {
+                addRecordModal.classList.remove('hidden');
+            });
+            
+            function closeAddRecordModal() {
+                addRecordModal.classList.add('hidden');
+            }
+            
+            closeModalBtn.addEventListener('click', closeAddRecordModal);
+            cancelRecordBtn.addEventListener('click', closeAddRecordModal);
+            
+            saveRecordBtn.addEventListener('click', function() {
+                const cholesterolValue = document.getElementById('cholesterol-value').value;
+                const recordDate = document.getElementById('record-date').value;
+                const recordNotes = document.getElementById('record-notes').value;
+                
+                if (cholesterolValue) {
+                    // 这里可以添加保存记录的逻辑
+                    console.log('保存记录:', { cholesterolValue, recordDate, recordNotes });
+                    
+                    // 显示成功提示
+                    alert('记录保存成功！');
+                    
+                    // 关闭模态框
+                    closeAddRecordModal();
+                } else {
+                    alert('请输入胆固醇值！');
+                }
+            });
+            
+            // 通知模态框
+            const notificationBtn = document.getElementById('notification-btn');
+            const notificationModal = document.getElementById('notification-modal');
+            const closeNotificationBtn = document.getElementById('close-notification-btn');
+            
+            notificationBtn.addEventListener('click', function() {
+                notificationModal.classList.remove('hidden');
+            });
+            
+            function closeNotificationModal() {
+                notificationModal.classList.add('hidden');
+            }
+            
+            closeNotificationBtn.addEventListener('click', closeNotificationModal);
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                if (event.target === addRecordModal) {
+                    closeAddRecordModal();
+                }
+                if (event.target === notificationModal) {
+                    closeNotificationModal();
+                }
+            });
+        }
+        
+        // 底部导航栏切换
+        const navButtons = document.querySelectorAll('nav button');
+        navButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // 移除所有按钮的激活状态
+                navButtons.forEach(btn => {
+                    btn.classList.remove('text-primary');
+                    btn.classList.add('text-medium');
+                });
+                
+                // 添加当前按钮的激活状态
+                this.classList.remove('text-medium');
+                this.classList.add('text-primary');
+                
+                // 这里可以添加页面切换逻辑
+                const buttonText = this.querySelector('span').textContent;
+                console.log('切换到页面:', buttonText);
+            });
+        });
+    </script>
+</body>
+</html>
